@@ -7,10 +7,11 @@ import { DatabaseModule } from '../database/database.module';
 import { UserRepository } from './user.repository';
 import { RedisModule } from 'src/config/redis/redis.module';
 import { KafkaModule } from '../../config/kafka/kafka.module';
+import { UserKafkaController } from './user.kafka-controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([UserEntity]), DatabaseModule, RedisModule, KafkaModule],
   providers: [UserService, UserRepository],
-  controllers: [UserController],
+  controllers: [UserController, UserKafkaController],
 })
 export class UserModule {}

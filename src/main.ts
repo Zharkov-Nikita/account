@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './module/app.module';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { kafkaOptionsFactory } from './config/kafka/kafka.config';
+import { MicroserviceOptions } from '@nestjs/microservices';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,7 +21,9 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, configSwagger);
   SwaggerModule.setup(`${config.get('HTTP_PREFIX')}/docs`, app, document);
-  
+
+  app.connectMicroservice<MicroserviceOptions>(kafkaOptionsFactory());
+  await app.startAllMicroservices();
   await app.listen(config.get<number>('HTTP_PORT') ?? 3000);
 }
 bootstrap();
